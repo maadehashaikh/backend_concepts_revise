@@ -1,0 +1,16 @@
+Jab aap terminal mein npx prisma generate chalaati hain, to Prisma aapke schema.prisma ko parhta hai aur uske mutabiq TypeScript ki Types khud ba khud likh deta hai.
+
+generated/ folder: Is mein woh saari files hoti hain jo Prisma ne khud banayi hain. Aapko inhein kabhi bhi manually edit nahi karna chahiye.
+
+Wajah: Prisma chahta hai ke jab aap prisma.product.findUnique likhein, to VS Code aapko khud bataye ke product mein id, title, aur price maujood hai. Agar ye files na hon, to TypeScript ko pata hi nahi chalega ke aapke database mein kya rakha hai.
+
+types/: Yahan hum woh types rakhte hain jo Prisma se nahi aati (e.g., Request Body ki types, ya external API ki types).
+
+services/: Controllers sirf request/response handle karte hain. Asal database ki logic (queries) aksar services mein rakhi jati hai taake code "clean" rahay.
+
+index.ts: Yeh aapka "Switchboard" hai jahan se poora server on hota hai.
+
+Prisma sirf "Output" deta hai, TS "Input" control karta hai
+Prisma tab kaam aata hai jab data database mein ja raha ho ya wahan se aa raha ho. Lekin code ke darmiyan mein jo logic hoti hai (e.g., calculation karna, user ki email validate karna), wahan Prisma ka koi roll nahi hota.
+
+Wahan TypeScript aapko "Runtime Errors" se bachati hai. Agar aapne galti se user.name ki jagah user.username likh diya, to TS foran red line dikha dega, jabke JavaScript (JS) mein ye error tab pata chalta jab app crash ho jati.

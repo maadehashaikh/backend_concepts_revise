@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// 1. Database Connection setup
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Int, String, Float: Ye data types hain (Number, Text, Decimal).
+// @id: Table ki Primary Key.
+// @unique: Is column mein koi cheez duplicate nahi ho sakti (jaise email).
+// @default(autoincrement()): Aapko ID dene ki zaroorat nahi, database khud handle karega ya increment kryga.
+
+model User {
+  id       Int       @id @default(autoincrement())
+  name     String
+  email    String    @unique
+  profile  Profile? // One-to-One relationship
+  // ? ka matlab hai ke profile optional hai. Zaroori nahi ke har user ka foran profile ho.
+  products Product[] // One-to-Many relationship
+}
+
+model Profile {
+  id     Int    @id @default(autoincrement())
+  bio    String
+  userId Int    @unique
+  user   User   @relation(fields: [userId], references: [id])
+}
+
+model Product {
+  id         Int               @id @default(autoincrement())
+  title      String
+  price      Float
+  userId     Int
+  user       User              @relation(fields: [userId], references: [id])
+  categories ProductCategory[] // Many-to-Many connection
+}
+
+model Category {
+  id       Int               @id @default(autoincrement())
+  name     String
+  products ProductCategory[] //Bhai, jab main kisi Product ko fetch karoon, to mujhe us ke sath woh saari entries bhi dikhao jo ProductCategory (bridge table) mein is Product se linked hain
+}
+
+// Agar aap Category table mein productId daal dengi, to us category mein sirf aik hi product aa sakay ga. Jo ke galat ho jayega.
+
+// 3. Junction Table (Many-to-Many ke liye)
+model ProductCategory {
+  productId  Int
+  categoryId Int
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  // redrences:[id] Iska aasaan matlab ye hai ke: "Bhai, is table (ProductCategory) mein jo productId hai, woh asal mein Product table ke kis column se match karti hai?" Jawab hai: id se.
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([productId, categoryId]) // Composite Primary Key
+}
+
+// As a Column (Foreign Key): One-to-One aur One-to-Many mein ye "Has" ya "Creates" sirf ek column hota hai (e.g., userId in Product table).
+
+// As a New Table (Junction Table): Many-to-Many mein ye "Relationship" khud ek poori table ban jati hai (jaise aapki ProductCategory table).
+
+// Professional Explanation: Database isse Unique Constraint Violation kahega. Jab hum @@id([productId, categoryId]) likhte hain, to SQL in dono ka ek "Unique Pair" bana deta hai.
+
+// Agar aap (1, 5) pehle se insert kar chuki hain aur dobara wahi pair insert karengi, to database usey reject kar dega. Iska faida ye hai ke Data Redundancy (faltu duplicate data) khatam ho jati hai.
+
+// Isse Referential Integrity kehte hain. Profile table mein userId ek Foreign Key hai. Profile kabhi "Aasman" se nahi tapak sakti, usay hamesha kisi existing User se link hona parega. Isliye user User ke saath ? nahi hai kyunke Profile bina User ke Exist hi nahi kar sakti.
