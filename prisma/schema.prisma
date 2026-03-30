@@ -15,7 +15,7 @@ datasource db {
 
 model User {
   id       Int       @id @default(autoincrement())
-  name     String
+  name     String    @db.VarChar(50) // Database level pe string ki length limit set karna
   email    String    @unique
   profile  Profile? // One-to-One relationship
   // ? ka matlab hai ke profile optional hai. Zaroori nahi ke har user ka foran profile ho.

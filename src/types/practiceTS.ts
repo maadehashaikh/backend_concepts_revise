@@ -39,6 +39,8 @@
 // Const Enums: Ye performance ke liye ache hain kyunke ye compile hone ke baad JS mein extra objects nahi banate.
 
 
+
+
 // 3. Ways to Extend Types (Inheritance)
 // Jab aapke paas ek base structure ho aur aap usay expand karna chahein:
 
@@ -56,6 +58,13 @@
 // Exclude<T, U>	        Union mein se kisi type ko nikal deta hai.
 // Extract<T, U>          Union mein se sirf common type nikalta hai.
 // NonNullable            null aur undefined ko remove kar deta hai.
+type user = {
+  id?: number;
+  name: string;
+}
+
+type fulluser = NonNullable<user["name"]>;
+
 // ReturnType             Kisi function ke return value ki type nikal leta hai.
 
 
@@ -74,11 +83,19 @@
 // Aap apni utility bhi bana sakti hain.
 
 //   Example 1: Nullable<T>(Har field ko null allow karwana)
-// type Nullable<T> = { [P in keyof T]: T[P] | null };
+type Nullable<T> = { [P in keyof T]: T[P] | null };
 
 // Example 2: Stringify<T>(Har field ki type string kar dena)
-// type Stringify<T> = { [P in keyof T]: string };
+type Stringify<T> = { [P in keyof T]: string };
 
+type userNew1 = {
+  id: number;
+  name: string;
+}
+type checkNullableUser = Nullable<userNew1>;
+type checkStringUser = Stringify<userNew1>;
+
+// id and namestring 
 
 // 6. Generic Types (The "Template" Logic)
 // Generics ka matlab hai "Aisi Type jo kisi bhi data type ke saath fit ho jaye."
@@ -88,7 +105,66 @@
 //   Example: Agar aap ek function banati hain jo array ka pehla element return kare, to wo string array bhi ho sakti hai aur number bhi.
 
 //     TypeScript
-// function getFirst<T>(arr: T[]): T { return arr[0]; }
+function getFirst<T>(arr: T[]): T | undefined { return arr[0]; }
 // Yahan < T > ek variable hai jo tab decide hoga jab aap function call karengi.
 
+const arr = ["num", 89, undefined, null];
+const firstElement = getFirst(arr); // TypeScript samajh gaya ke T string | number | undefined | null hai
+const secondElement = getFirst([1, 2, 3]); // T ab number hai
 
+type genericType <T>= {
+  id: number;
+  name: string;   
+  userRole: T;
+
+}
+
+type adminuser = genericType<{"role":"ADMIN"}>; 
+
+
+// why to use enum in prisma schema ?
+// `enum` (Enumeration) Prisma schema mein aik bohot useful tool hai jo aapke data ko **restrict** aur **validate** karne ke liye use hota hai. Iska basic maqsad ye hai ke aap kisi field ke liye "allowed values" ki aik list fix kar dete hain.
+
+// Yahan iske main fayde aur kaam diye gaye hain:
+
+// ### 1. Data Integrity (Ghalti ki gunjayish khatam)
+// Jab aap database mein koi aisi field rakhte hain jis ki values fix hon (jaise `UserRole` ya `OrderStatus`), to `enum` ye ensure karta hai ke database mein sirf wahi specific values save hon.
+// * **Example:** Agar aapne roles mein `ADMIN` aur `USER` rakha hai, to koi galti se `admin` (lowercase) ya `SUPERADMIN` save nahi kar sakega.
+
+// ### 2. Type Safety (TypeScript Integration)
+// Kyunke aap Prisma use kar rahe hain, `enum` ka sab se bara faida TypeScript mein milta hai.
+// * Prisma automatically aapke enums ke liye TypeScript types generate kar deta hai.
+// * Jab aap code likhte hain, to aapka IDE (VS Code) aapko **autocompletion** deta hai. Aapko manually string type karne ki zaroorat nahi parti, jis se typos (spellings ki ghaltiyan) nahi hoteen.
+
+// ### 3. Schema Clarity
+// Schema file dekhne se hi pata chal jata hai ke kisi field ki possible values kya ho sakti hain. Ye documentation ka kaam bhi karta hai.
+
+// ---
+
+// ### Prisma Schema Mein Iska Istemal:
+
+// Aap is tarah `enum` define karte hain:
+
+// ```prisma
+// enum Role {
+//   USER
+//   ADMIN
+//   EDITOR
+// }
+
+// model User {
+//   id    Int    @id @default(autoincrement())
+//   email String @unique
+//   role  Role   @default(USER) // Default value bhi set kar sakte hain
+// }
+// ```
+
+// ### Kab Use Karna Chahiye?
+// * **User Roles:** `ADMIN`, `USER`, `GUEST`.
+// * **Status:** `PENDING`, `ACTIVE`, `COMPLETED`, `CANCELLED`.
+// * **Gender:** `MALE`, `FEMALE`, `OTHER`.
+// * **Subscription Plans:** `FREE`, `PRO`, `PREMIUM`.
+
+// **Simple alfaz mein:** Agar aapko pata hai ke kisi column mein sirf 3-4 specific options hi ayenge, to wahan `String` use karne ke bajaye `enum` use karna behtar practice hai.
+
+// Kya aap apne current project mein kisi specific feature (jaise order status ya category) ke liye `enum` implement karne ka soch rahe hain? 

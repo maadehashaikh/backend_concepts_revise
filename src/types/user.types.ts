@@ -5,13 +5,17 @@ export enum UserRole {
   GUEST = "GUEST"
 }
 
+type testUserRole = "ADMIN" | "USER" | "GUEST"; // called as union type
+
 // 2. Ways of declaring types (Interface for Objects)
 export interface UserInterface {
   id: number;
   name: string;
   email: string;
   role: UserRole; // Enum use ho raha hai yahan
+
 }
+ty
 
 // 3. Ways of declaring types (Type Alias for Unions/Specifics)
 export type UserID = number | string; // Flexible type
