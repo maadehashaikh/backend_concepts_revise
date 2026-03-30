@@ -41,7 +41,9 @@ model Product {
 model Category {
   id       Int               @id @default(autoincrement())
   name     String
-  products ProductCategory[] //Bhai, jab main kisi Product ko fetch karoon, to mujhe us ke sath woh saari entries bhi dikhao jo ProductCategory (bridge table) mein is Product se linked hain
+  products ProductCategory[]
+  // changes done
+  //Bhai, jab main kisi Product ko fetch karoon, to mujhe us ke sath woh saari entries bhi dikhao jo ProductCategory (bridge table) mein is Product se linked hain
 }
 
 // Agar aap Category table mein productId daal dengi, to us category mein sirf aik hi product aa sakay ga. Jo ke galat ho jayega.
